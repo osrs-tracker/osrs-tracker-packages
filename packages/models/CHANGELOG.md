@@ -1,3 +1,9 @@
+## Unreleased
+
+- The published types keep their doc comments, so an editor shows them: until now the build stripped them.
+- `Item.members` is `boolean` instead of the literal `true`: free-to-play items are stored with `false`.
+- The package no longer ships source maps: they pointed at `src/`, which isn't in the tarball.
+
 ## 3.6.0 - 2026-11-19
 
 - `PlayerCount.hardcore`, `PlayerCountDay.hardcore` and `PlayerCountPoint.hardcore`, optional: the players on Hardcore

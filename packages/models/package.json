@@ -26,13 +26,13 @@
     "directory": "packages/models"
   },
   "scripts": {
-    "build": "../../scripts/build-package.sh --declarationMap",
+    "build": "../../scripts/build-package.sh",
     "typecheck": "tsc -p tsconfig.spec.json",
     "prepublishOnly": "npm run build",
     "lint": "oxlint -c ../../.oxlintrc.json"
   },
   "devDependencies": {
-    "mongodb": "^7.7.0",
-    "mongodb-memory-server": "^11.3.0"
+    "mongodb": "^7.10.1",
+    "mongodb-memory-server": "^12.1.0"
   }
 }

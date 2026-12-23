@@ -1,3 +1,12 @@
+## Unreleased
+
+- The published types keep their doc comments, so an editor shows them: until now the build stripped them.
+- `getHiscore` returns `failed` (`unexpected body: no Overall`) for a body without a usable Overall. It returned
+  `found`, and an entry without an Overall makes `overallOf` in models throw for every reader.
+- `getHiscore`'s `failed` reasons say what happened: a timeout or lost connection while reading the body is no longer
+  `unexpected body`, and a network error adds its cause (`network error: fetch failed (cause: …)`).
+- `getHiscore` returns `failed` (`invalid username`) instead of throwing for a username that can't be URL-encoded.
+
 ## 6.2.0 - 2026-11-19
 
 - **Breaking:** `parseWorldList` counts the players on Hardcore Worlds (world type flag `0x800`) and returns them as

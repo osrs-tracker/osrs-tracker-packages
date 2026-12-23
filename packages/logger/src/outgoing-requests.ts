@@ -45,7 +45,7 @@ export function logOutgoingRequests({ logger }: LogOutgoingRequestsOptions): () 
       method: request.method,
       url: request.origin + request.path,
       responseTime: `${Math.round(performance.now() - outgoing.start)}ms`,
-      error: error && !aborted ? error.message : undefined,
+      error: error && !aborted ? messageOf(error) : undefined,
     });
   };
 
@@ -76,4 +76,13 @@ export function logOutgoingRequests({ logger }: LogOutgoingRequestsOptions): () 
     for (const [channel, onMessage] of Object.entries(subscriptions))
       diagnosticsChannel.unsubscribe(channel, onMessage);
   };
+}
+
+/**
+ * An error's message. An `AggregateError` (every address of a host failed) has none of its own, so it's its errors'; a
+ * request aborted with a reason that isn't an `Error` (`abort('why')`) gives that reason.
+ */
+function messageOf(error: unknown): string {
+  const { message, errors, code } = error as { message?: string; errors?: Error[]; code?: string };
+  return message || errors?.map((e) => e.message).join('; ') || code || String(error);
 }

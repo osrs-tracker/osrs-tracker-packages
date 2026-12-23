@@ -5,7 +5,10 @@ import onFinished from 'on-finished';
 export interface MetricsMiddlewareOptions {
   /** Separate Express app (or router) that serves `GET <metricsPath>`, so the metrics aren't on the public port. */
   metricsApp: Pick<Router, 'get'>;
-  /** The `path` label of a finished request, e.g. its route pattern. Keep it low-cardinality: no IDs or usernames. */
+  /**
+   * The `path` label of a finished request, e.g. its route pattern. Keep it low-cardinality: no IDs or usernames.
+   * `#error` when it throws.
+   */
   normalizePath: (req: Request, res: Response) => string;
   /** Defaults to `/metrics`. */
   metricsPath?: string;
@@ -48,6 +51,15 @@ export function metricsMiddleware({
     res.end(await registry.metrics());
   });
 
+  // Runs once the response has finished, outside Express' error handling
+  const pathLabel = (req: Request, res: Response): string => {
+    try {
+      return normalizePath(req, res);
+    } catch {
+      return '#error';
+    }
+  };
+
   return (req, res, next) => {
     const endTimer = httpDuration.startTimer();
 
@@ -55,7 +67,7 @@ export function metricsMiddleware({
       endTimer({
         status_code: res.headersSent ? res.statusCode : CLIENT_CLOSED_REQUEST,
         method: req.method,
-        path: normalizePath(req, res),
+        path: pathLabel(req, res),
       }),
     );
 

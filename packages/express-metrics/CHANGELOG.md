@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `metricsMiddleware` records a request with the path `#error` when `normalizePath` throws.
 - The README and `NOTICE` link the OSRS Tracker website at its new address, https://osrs-tracker.net (issue
   osrs-tracker/osrs-tracker-packages#19).
 

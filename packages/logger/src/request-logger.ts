@@ -15,28 +15,41 @@ export interface RequestLoggerOptions {
 /**
  * Logs every request once it has finished (`type: 'incoming'`) at `requestLogLevel`. A request the client closed
  * before the headers were sent is a `warn` with `aborted: true` and no `status`, timed until the connection closed.
+ * `route` and `fields` run once the response has finished, outside Express' error handling: when one throws, the
+ * line is written without its value, with what it threw under `error` (`fields` isn't called when `route` throws).
  */
 export function requestLogger({ logger, route, fields }: RequestLoggerOptions): RequestHandler {
   // Read when the request starts: the async context it ran in has ended once the response has finished
   const contexts = new WeakMap<Response, Record<string, unknown>>();
 
+  const callApp = (req: Request, res: Response): { route?: string; fields?: Record<string, unknown> } => {
+    let routeName: string | undefined;
+    try {
+      routeName = route(req, res);
+      return { route: routeName, fields: fields?.(req, res) };
+    } catch (error) {
+      return { route: routeName, fields: { error } };
+    }
+  };
+
   const line = (req: Request, res: Response, { responseTime }: { responseTime: number }): Record<string, unknown> => {
     // The client closed the connection before the headers were sent: there's no status, and nothing failed on our side
     const aborted = !res.headersSent;
+    const appFields = callApp(req, res);
     return {
       ...contexts.get(res),
       status: aborted ? undefined : String(res.statusCode),
       aborted: aborted || undefined,
       method: req.method,
       host: req.headers.host,
-      route: route(req, res),
+      route: appFields.route,
       url: req.originalUrl || req.url,
       responseTime: `${responseTime}ms`,
       userAgent: req.headers['user-agent'],
       clientIp: req.ip ?? req.socket.remoteAddress,
       referer: req.headers.referer ?? req.headers.referrer,
       contentLength: aborted ? undefined : headerText(res.getHeader('content-length')),
-      ...fields?.(req, res),
+      ...appFields.fields,
     };
   };
 
