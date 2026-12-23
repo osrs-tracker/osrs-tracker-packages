@@ -16,18 +16,15 @@ here.** It holds the versioning, publishing, changelog, review and release rules
 - From the root, every package in workspace order: `npm run lint`, `npm run build`, `npm run typecheck` (the specs'
   `tsconfig.spec.json`, in `hiscores` and `models`), `npm test` (`vitest run`, one Vitest project per package in the
   root `vitest.config.mts`), `npm run knip` (unused files, dependencies and internal exports), `npm run jscpd`
-  (copy-pasted code, `.jscpd.json`), `npm run prettier:ci`. One package: `-w packages/<name>` on the npm scripts,
+  (copy-pasted code, `.jscpd.json`), `npm run prettier:ci`, and `shellcheck` on the shell scripts (the globs are in
+  `verify.sh`, which skips it where it isn't installed). One package: `-w packages/<name>` on the npm scripts,
   `npx vitest run --project <name>`. Build `models` first: `hiscores` builds and type-checks against the local `models`,
   whose `exports` point at `dist/`. models' `*.int.spec.ts` tests start an in-memory MongoDB 8.0.
 - The `verify` skill's `.claude/skills/verify/verify.sh` runs all of these for every package at once, in one call;
   Claude Code runs it before each commit.
-- Cloud sessions (claude.ai/code): put Node 26 first on the `PATH` when `node -v` is older
-  (`npm i --prefix /tmp/node26 node@26`, then `/tmp/node26/node_modules/.bin`). A session with several repos attached
-  loads no repo hooks and lists only one repo's `verify` skill, so run this checkout's `.claude/skills/verify/verify.sh`
-  yourself, before each commit and push. GitHub's GraphQL is blocked there, so `gh pr create`, `view`, `checks`, `edit`
-  and `merge` and `gh issue view` fail with a 403 (`gh pr diff` and `gh run` work): use
-  `gh api repos/osrs-tracker/osrs-tracker-packages/pulls` and `…/commits/<sha>/check-runs`. `models`' tests download
-  MongoDB from fastdl.mongodb.org: where the network blocks it, CI is their only run.
+- Work on this repo in a session started in its checkout on `local-server` (Remote Control from a project thread), not
+  in a cloud thread: a project's cloud threads never apply `.claude/settings.json` (hooks, permissions, env), however
+  many repos are attached ([docs](https://code.claude.com/docs/en/claude-projects.md)).
 
 ## Hard rules
 
@@ -58,11 +55,11 @@ here.** It holds the versioning, publishing, changelog, review and release rules
 - osrs-tracker-api's [DATA-MODEL.md](https://github.com/osrs-tracker/osrs-tracker-api/blob/main/DATA-MODEL.md): who
   writes each stored field and owns each index, and the stored hiscore format. It stays there; `models` defines the
   encoding.
-- `.github/workflows/main.yml`: CI checks every package on every push to `main` and every PR (lint, knip, jscpd, tests,
-  type check, build, and a load check that packs each package and loads it with `require` and `import`), plus Prettier
-  and an offline link check, after one `npm ci` at the root. Its `CI` job is a required check, with `zizmor.yml`'s
-  `zizmor` (audits the workflows; `.github/zizmor.yml` says what it allows). `publish.yml` (run by hand) stages one
-  package on npm with trusted publishing.
+- `.github/workflows/main.yml`: CI checks every package on every push to `main` and every PR (lint, knip, jscpd,
+  ShellCheck, tests, type check, build, and a load check that packs each package and loads it with `require` and
+  `import`), plus Prettier and an offline link check, after one `npm ci` at the root. Its `CI` job is a required check,
+  with `zizmor.yml`'s `zizmor` (audits the workflows; `.github/zizmor.yml` says what it allows). `publish.yml` (run by
+  hand) stages one package on npm with trusted publishing.
 - `.claude/agents/conventions-reviewer.md` reviews diffs against the skill and this file;
   `.claude/hooks/read-only-bash.sh` keeps it to git, gh and grep reads. `.claude/settings.json` runs Prettier on every
   file Claude edits, and `.claude/hooks/pre-push-check.sh` blocks `git push` (also `git -C <path> push`) when Prettier

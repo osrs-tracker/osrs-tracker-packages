@@ -1,8 +1,8 @@
 ---
 name: verify
 description:
-  Runs osrs-tracker-packages' verify checks (prettier, knip, jscpd, lint, type check, build, tests) for every package
-  and reports each one's result. Use right before a commit, and whenever asked to verify the repo.
+  Runs osrs-tracker-packages' verify checks (prettier, knip, jscpd, ShellCheck, lint, type check, build, tests) for
+  every package and reports each one's result. Use right before a commit, and whenever asked to verify the repo.
 ---
 
 # verify
@@ -15,8 +15,8 @@ Run the script from the checkout's root (the worktree, not the main checkout), i
 
 It takes no options: four small packages, so it checks all of them on every run, as CI does, whatever changed.
 
-A worktree has no `node_modules` of its own: the script first runs `npm ci` at the root when it lacks one (one
-workspace, so one install covers every package).
+A worktree has no `node_modules` of its own: the script first runs `npm ci` at the root when it lacks a finished install
+(one workspace, so one install covers every package).
 
 It then runs every check at once (about 4 s), never stopping at a failure:
 

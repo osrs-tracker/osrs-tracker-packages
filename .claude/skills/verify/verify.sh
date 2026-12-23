@@ -7,10 +7,11 @@ set -u
 # Plain output: the logs are read by Claude, not a terminal
 export NO_COLOR=1 FORCE_COLOR=0
 
-# A worktree has no node_modules of its own; one workspace, so one install covers every package
-if [ ! -d node_modules ]; then
+# A worktree has no node_modules of its own; one workspace, so one install covers every package. npm writes
+# .package-lock.json at the end of an install, so an interrupted one, or a folder holding only a tool's cache, installs too
+if [ ! -f node_modules/.package-lock.json ]; then
   echo 'npm ci at the root'
-  npm ci --no-audit --no-fund >/dev/null 2>&1 || { echo 'npm ci failed at the root'; exit 1; }
+  npm ci --no-audit --no-fund >/dev/null || { echo 'npm ci failed at the root'; exit 1; }
 fi
 
 # Each check: a name, the folder it runs in, its command and whether it waits for models' build
