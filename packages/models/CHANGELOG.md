@@ -3,7 +3,6 @@
 - The published types keep their doc comments, so an editor shows them: until now the build stripped them.
 - `Item.members` is `boolean` instead of the literal `true`: free-to-play items are stored with `false`.
 - The package no longer ships source maps: they pointed at `src/`, which isn't in the tarball.
-- Dev tooling only: `mongodb` 7.10 and `mongodb-memory-server` 12 for the tests, for advisories in the older driver.
 
 ## 3.6.0 - 2026-11-19
 
