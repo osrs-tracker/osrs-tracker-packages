@@ -1,4 +1,4 @@
-import { HiscoreEntry, HiscoreLayoutNames } from '@osrs-tracker/models';
+import { HiscoreEntry, HiscoreLayoutNames, SkillEnum } from '@osrs-tracker/models';
 import { fromJagex, JagexHiscoreJson, MappedHiscore } from '../mapper/from-jagex.js';
 
 /**
@@ -18,7 +18,8 @@ export type HiscoreTable =
  *   `diedAt` is when a hardcore player died, absent while alive.
  * - `notFound`: HTTP 404 (or 400 for an invalid name), the player is not on this table (renamed, banned, unranked or
  *   not that account type). Permanent, so don't retry.
- * - `failed`: other non-2xx, network error, timeout or unexpected body. Worth retrying; `reason` is for logging.
+ * - `failed`: other non-2xx, network error, timeout, or an unexpected body (one without an Overall included). Worth
+ *   retrying; `reason` is for logging.
  */
 export type HiscoreResult =
   | {
@@ -58,9 +59,8 @@ export async function getHiscore({
   fetch: fetchFn = fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: GetHiscoreOptions): Promise<HiscoreResult> {
-  const url = `${baseUrl}/m=${table}/index_lite.json?player=${encodeURIComponent(username)}`;
-
   try {
+    const url = `${baseUrl}/m=${table}/index_lite.json?player=${encodeURIComponent(username)}`;
     const response = await fetchFn(url, {
       headers: { 'cache-control': 'no-cache' },
       signal: AbortSignal.timeout(timeoutMs),
@@ -69,7 +69,7 @@ export async function getHiscore({
     if (response.status === 404 || response.status === 400) return { status: 'notFound', httpStatus: response.status };
     if (!response.ok) return { status: 'failed', reason: `HTTP ${response.status}` };
 
-    const json = (await response.json().catch(() => null)) as Partial<JagexHiscoreJson> | null;
+    const json = (await response.json().catch(nullIfNotJson)) as Partial<JagexHiscoreJson> | null;
     // Only the shape is checked: Jagex appends skills and activities over time, so an exact length would break scraping.
     if (!Array.isArray(json?.skills) || !Array.isArray(json?.activities))
       return { status: 'failed', reason: 'unexpected body' };
@@ -80,6 +80,11 @@ export async function getHiscore({
     } catch {
       return { status: 'failed', reason: 'unexpected body' }; // e.g. a `null` in an array
     }
+    // Every reader of an entry relies on Overall (`overallOf` in models throws without it), so don't let one be stored
+    const overall = mapped.skills[SkillEnum.Overall];
+    if (!Number.isFinite(overall?.level) || !Number.isFinite(overall?.xp))
+      return { status: 'failed', reason: 'unexpected body: no Overall' };
+
     return {
       status: 'found',
       hiscore: { skills: mapped.skills, activities: mapped.activities },
@@ -88,9 +93,26 @@ export async function getHiscore({
     };
   } catch (error) {
     // Checked by name, not instanceof: the timeout's DOMException can come from another realm (e.g. node-fetch, Jest).
-    const { name, message } = (error ?? {}) as { name?: unknown; message?: unknown };
+    const { name, message, cause } = (error ?? {}) as { name?: unknown; message?: unknown; cause?: unknown };
     if (name === 'TimeoutError' || name === 'AbortError')
       return { status: 'failed', reason: `timed out after ${timeoutMs}ms` };
-    return { status: 'failed', reason: `network error: ${typeof message === 'string' ? message : String(error)}` };
+    if (name === 'URIError') return { status: 'failed', reason: 'invalid username' }; // e.g. half of an emoji
+    // undici's `fetch failed` says why only in its cause (a connect timeout, a reset)
+    return {
+      status: 'failed',
+      reason: `network error: ${typeof message === 'string' ? message : String(error)}${cause ? ` (cause: ${causeText(cause)})` : ''}`,
+    };
   }
+}
+
+/** `null` for a body that isn't JSON; a timeout or a connection lost while reading the body is thrown on. */
+function nullIfNotJson(error: unknown): null {
+  if ((error as { name?: unknown } | undefined)?.name === 'SyntaxError') return null;
+  throw error;
+}
+
+/** An `AggregateError` (every address of a host failed) has an empty message, but a `code`. */
+function causeText(cause: unknown): string {
+  const { message, code } = cause as { message?: string; code?: string };
+  return message || code || String(cause);
 }

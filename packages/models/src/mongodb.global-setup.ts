@@ -1,6 +1,6 @@
 import { MongoBinary } from 'mongodb-memory-server';
 
-/** Production runs MongoDB 8.0 (Atlas). */
+/** Production runs MongoDB 8.0. */
 export const MONGODB_VERSION = '8.0.12';
 
 /**

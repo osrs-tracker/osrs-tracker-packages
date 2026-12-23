@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `requestLogger` still writes the line when `route` or `fields` throws: without their fields, and with the error under
+  `error`.
+- `logOutgoingRequests` no longer logs an empty `error` when every address of a host failed (an `AggregateError`), or
+  none when a request was aborted with a reason that isn't an `Error`.
 - The README and `NOTICE` link the OSRS Tracker website at its new address, https://osrs-tracker.net (issue
   osrs-tracker/osrs-tracker-packages#19).
 

@@ -28,7 +28,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "../../scripts/build-package.sh --removeComments false",
+    "build": "../../scripts/build-package.sh",
     "prepublishOnly": "npm run build",
     "lint": "oxlint -c ../../.oxlintrc.json"
   },

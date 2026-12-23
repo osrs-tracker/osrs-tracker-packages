@@ -5,7 +5,8 @@ export interface Item {
   examine: string;
   icon: string;
 
-  members: true;
+  /** Members-only; `false` for a free-to-play item. */
+  members: boolean;
 
   value: number;
   limit: number;

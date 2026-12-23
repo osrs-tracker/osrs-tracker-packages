@@ -32,7 +32,7 @@ metricsApp.listen(9100); // GET /metrics
 
 Options: `metricsPath` (default `/metrics`), `registry` (default the global `register`, cleared first so hot reloads
 don't register the metrics twice) and `defaultMetrics` (default `true`). Keep `normalizePath` low-cardinality: route
-patterns, not usernames or IDs.
+patterns, not usernames or IDs. When it throws, the request is recorded with the path `#error`.
 
 The package re-exports `register`, `Registry`, `Counter` and `Gauge`, so an app can add its own metrics to the same
 registry. Create them after `metricsMiddleware`, which clears the registry.

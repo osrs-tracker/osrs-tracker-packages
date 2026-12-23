@@ -4,6 +4,14 @@ Changes to CI, tooling and the repo itself. Package changes are logged in each p
 `packages/<name>/CHANGELOG.md`. Housekeeping (tooling, CI) is logged on purpose, because sessions read this as the
 repo's history; doc-only changes are not.
 
+## 2026-12-23
+
+- `scripts/build-package.sh` keeps the doc comments in every package's types and takes no arguments anymore; models no
+  longer builds source maps.
+- Lockfile updates for advisories in dev-only dependencies (`vite`, `body-parser`, `follow-redirects`, `semver`), and
+  `mongodb-memory-server` 12, the first version that asks for a fixed `mongodb` driver. No published package depends on
+  any of them.
+
 ## 2026-11-04
 
 - Logger's `tsconfig.json` no longer sets `skipLibCheck`: `thread-stream` 4.2.1 (pino's dependency, lockfile bump) no

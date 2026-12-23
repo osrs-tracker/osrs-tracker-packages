@@ -26,8 +26,8 @@ this file at runtime, so keep rules here, not in the agent; repo-specific review
 - **npm publishes** are public and irreversible: get explicit go-ahead (a "release it" counts).
 - Every package ships `dist/cjs`, `dist/esm` and `dist/types`: osrs-tracker-api `require`s the CJS build and
   osrs-tracker-web bundles the ESM one, so a build change must keep both loading. `dist/` isn't committed. Every
-  package's `build` is `scripts/build-package.sh` (its arguments go to the types build), from its `tsconfig.json`, which
-  extends the root `tsconfig.base.json` and keeps only the package's differences.
+  package's `build` is `scripts/build-package.sh` (only the types keep their doc comments), from its `tsconfig.json`,
+  which extends the root `tsconfig.base.json` and keeps only the package's differences.
 - `src/index.ts` is a package's public API and exports by name: a new public function or type is added there.
 - Dependencies: the shared devDependencies (TypeScript, oxlint, Prettier, Vitest, `@types/node`) live in the root
   `package.json`; a package's own go in its `package.json` (`npm install <pkg> -w packages/<name>`, from the root).

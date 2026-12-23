@@ -2,13 +2,13 @@ import express from 'express';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { describe, expect, it, vi } from 'vitest';
 import { createLogger } from './logger';
-import { requestLogger } from './request-logger';
+import { requestLogger, type RequestLoggerOptions } from './request-logger';
 import { collectLines, listen } from './testing';
 
 /** Like the API's request ID: set by a middleware before the request logger, read through `context`. */
 const requestId = new AsyncLocalStorage<string>();
 
-async function serve() {
+async function serve(options: Partial<RequestLoggerOptions> = {}) {
   const destination = collectLines();
   const logger = createLogger({ destination, context: () => ({ requestId: requestId.getStore() }) });
   let received!: () => void;
@@ -21,6 +21,7 @@ async function serve() {
         logger,
         route: (req) => req.route?.path,
         fields: (_req, res) => ({ cache: res.getHeader('x-cache') }),
+        ...options,
       }),
     )
     .get('/players/:username', (_req, res) => void res.set('x-cache', 'HIT').send('ok'))
@@ -73,6 +74,23 @@ describe('requestLogger', () => {
     expect(lines[0]).not.toHaveProperty('aborted');
     expect(lines[0]).not.toHaveProperty('error');
     expect(lines[0]).not.toHaveProperty('message');
+  });
+
+  it.each(['route', 'fields'] as const)('logs the request with the error when `%s` throws', async (callback) => {
+    const { lines, url } = await serve({
+      [callback]: () => {
+        throw new Error('broken callback');
+      },
+    });
+    await (await fetch(`${url}/players/Zezima`)).text();
+
+    await vi.waitFor(() => expect(lines).toHaveLength(1));
+    expect(lines[0]).toMatchObject({
+      level: 'info',
+      status: '200',
+      url: '/players/Zezima',
+      error: expect.stringContaining('Error: broken callback'),
+    });
   });
 
   it('logs a request the client aborted before the headers were sent as a warning, without a status', async () => {

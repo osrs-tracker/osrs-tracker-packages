@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Registry } from '@prometheus-io/client';
 import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { metricsMiddleware } from './metrics-middleware';
+import { metricsMiddleware, type MetricsMiddlewareOptions } from './metrics-middleware';
 
 const servers: Server[] = [];
 
@@ -16,7 +16,7 @@ async function listen(app: express.Express): Promise<string> {
 }
 
 /** Sends one request through an app with the middleware and returns the metrics app's `/metrics` response. */
-async function scrape(options: { defaultMetrics?: boolean } = {}): Promise<Response> {
+async function scrape(options: Partial<MetricsMiddlewareOptions> = {}): Promise<Response> {
   const app = express();
   const metricsApp = express();
   app.use(
@@ -63,6 +63,43 @@ describe('metricsMiddleware', () => {
     expect(text).toContain('# HELP up 1 = up, 0 = not up');
     expect(text).toMatch(/^up 1$/m);
     expect(text).toContain('nodejs_eventloop_lag_seconds');
+  });
+
+  it('records a request the client closed before a response was sent with status 499', async () => {
+    const registry = new Registry();
+    const app = express();
+    let received!: () => void;
+    const handled = new Promise<void>((resolve) => (received = resolve));
+    app.use(
+      metricsMiddleware({ metricsApp: express(), normalizePath: () => '/slow', defaultMetrics: false, registry }),
+    );
+    app.get('/slow', () => received()); // Never answers
+    const url = await listen(app);
+
+    const controller = new AbortController();
+    const request = fetch(`${url}/slow`, { signal: controller.signal }).catch(() => undefined);
+    await handled;
+    controller.abort();
+    await request;
+
+    await vi.waitFor(async () =>
+      expect(await registry.metrics()).toContain(
+        'http_request_duration_seconds_count{status_code="499",method="GET",path="/slow"} 1',
+      ),
+    );
+  });
+
+  it('labels a request `#error` when normalizePath throws', async () => {
+    const response = await scrape({
+      defaultMetrics: false,
+      normalizePath: () => {
+        throw new Error('broken callback');
+      },
+    });
+
+    expect(await response.text()).toContain(
+      'http_request_duration_seconds_count{status_code="201",method="GET",path="#error"} 1',
+    );
   });
 
   it('leaves out the default metrics when defaultMetrics is false', async () => {
