@@ -8,6 +8,11 @@ on:
 
   workflow_dispatch:
 
+# A newer push to a pull request cancels its older run. Pushes to main each get their own group, so they all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 # Read-only unless a job asks for more: build and test run code from every installed package, so they get a token that
 # can't push or approve pull requests, whatever the repository's default is
 permissions:
@@ -19,6 +24,7 @@ jobs:
   packages:
     name: Prettier and packages
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -65,6 +71,10 @@ jobs:
       - name: jscpd
         run: npm run jscpd
 
+      # The build and CI scripts, and Claude Code's hooks and skill scripts. ShellCheck is on GitHub's runners
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh .github/scripts/*.sh .claude/hooks/*.sh .claude/skills/*/*.sh
+
       # The root scripts run every package in workspace order: hiscores builds and type-checks against the local
       # models, whose exports point at dist/, so models is built first
       - name: Lint
@@ -93,6 +103,7 @@ jobs:
   links:
     name: Link check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -113,6 +124,7 @@ jobs:
     if: always()
     needs: [packages, links]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: All checks passed
