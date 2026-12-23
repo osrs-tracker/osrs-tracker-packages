@@ -8,7 +8,8 @@ set -u
 export NO_COLOR=1 FORCE_COLOR=0
 
 # A worktree has no node_modules of its own; one workspace, so one install covers every package. npm writes
-# .package-lock.json at the end of an install, so an interrupted one, or a folder holding only a tool's cache, installs too
+# .package-lock.json at the end of an install, so this also installs after an interrupted one, or when the folder holds
+# only a tool's cache
 if [ ! -f node_modules/.package-lock.json ]; then
   echo 'npm ci at the root'
   npm ci --no-audit --no-fund >/dev/null || { echo 'npm ci failed at the root'; exit 1; }

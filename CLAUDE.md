@@ -11,8 +11,9 @@ here.** It holds the versioning, publishing, changelog, review and release rules
 
 ## Commands
 
-- Once per checkout, at the root: `npm ci`. Worktrees in `.claude/worktrees/` need their own: one workspace, so one
-  install covers all four packages (the pre-push hook needs it too).
+- Once per checkout, and after a merge or pull that changes `package-lock.json`, at the root: `npm ci`. Worktrees in
+  `.claude/worktrees/` need their own: one workspace, so one install covers all four packages (the pre-push hook needs
+  it too).
 - From the root, every package in workspace order: `npm run lint`, `npm run build`, `npm run typecheck` (the specs'
   `tsconfig.spec.json`, in `hiscores` and `models`), `npm test` (`vitest run`, one Vitest project per package in the
   root `vitest.config.mts`), `npm run knip` (unused files, dependencies and internal exports), `npm run jscpd`
