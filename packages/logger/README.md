@@ -77,7 +77,8 @@ app.use(
 The level follows the status: 5xx `error`, 4xx `warn`, else `info`. A request the client closed before the headers were
 sent is a `warn` with `aborted: true` and no `status`, timed until the connection closed. `responseTime` runs until the
 response finished, in whole milliseconds (pino-http's timing). `context` is read when the request starts, so its fields
-are on the line even though it's written after the request's async context has ended.
+are on the line even though it's written after the request's async context has ended. When `fields` throws, the line
+keeps its `route` and has the error under `error`; when `route` throws, it has neither, only the error.
 
 ### `logOutgoingRequests({ logger })`
 

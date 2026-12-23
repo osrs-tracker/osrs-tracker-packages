@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Runs every verify check: the root Prettier, knip, jscpd and ShellCheck checks, and lint, build, type check and tests for every
-# package in the workspace, all at once (none stops at another's failure). Only a package that builds against the local
-# models (hiscores) waits, for models' build. Then prints each failed check's log and a summary line per check. Exits 1
-# when any check failed. Run from the checkout's root; it takes no options.
+# Runs every verify check: the root Prettier, knip, jscpd and ShellCheck checks, and lint, build, type check and tests
+# for every package in the workspace, all at once (none stops at another's failure). Only a package that builds against
+# the local models (hiscores) waits, for models' build. Then prints each failed check's log and a summary line per
+# check. Exits 1 when any check failed. Run from the checkout's root; it takes no options.
 set -u
 # Plain output: the logs are read by Claude, not a terminal
 export NO_COLOR=1 FORCE_COLOR=0

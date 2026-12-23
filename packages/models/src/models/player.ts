@@ -80,7 +80,7 @@ export interface Player {
   refreshFailed?: boolean;
 }
 
-/** A player as stored in `players`: hiscore entries in the stored format, decoded with `decode`. */
+/** A player as stored in `players`: hiscore entries in the stored format, decoded with `decodeHiscoreEntries`. */
 export interface StoredPlayer extends Omit<Player, 'hiscoreEntries'> {
   hiscoreEntries?: StoredHiscoreEntry[];
 }

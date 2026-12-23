@@ -1,5 +1,6 @@
 import express from 'express';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { channel } from 'node:diagnostics_channel';
 import { once } from 'node:events';
 import { createServer, type AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -80,6 +81,23 @@ describe('logOutgoingRequests', () => {
     });
     expect(lines[0]).not.toHaveProperty('status');
     expect(lines[0]).not.toHaveProperty('aborted');
+  });
+
+  it.each([
+    [
+      "an AggregateError's errors",
+      new AggregateError([new Error('connect ECONNREFUSED ::1:1'), new Error('connect ECONNREFUSED 127.0.0.1:1')]),
+      'connect ECONNREFUSED ::1:1; connect ECONNREFUSED 127.0.0.1:1',
+    ],
+    ['a reason that is not an Error', 'shutting down', 'shutting down'],
+  ])('logs the message of %s', (_, error, message) => {
+    // Published as undici does: a host with several unreachable addresses isn't available everywhere the tests run
+    const request = { origin: 'http://dual-stack.invalid', path: '/', method: 'GET' };
+    channel('undici:request:create').publish({ request });
+    channel('undici:request:error').publish({ request, error });
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ level: 'error', type: 'outgoing', error: message });
   });
 
   it('stops logging once stopped', async () => {

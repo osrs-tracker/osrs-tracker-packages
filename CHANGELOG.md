@@ -17,6 +17,11 @@ repo's history; doc-only changes are not.
   load-check scripts), as osrs-tracker-web does.
 - `verify.sh` also runs `npm ci` when an earlier install didn't finish or `node_modules` holds only a tool's cache, and
   shows npm's errors when the install fails.
+- `scripts/build-package.sh` keeps the doc comments in every package's types and takes no arguments anymore; models no
+  longer builds source maps.
+- Lockfile updates for advisories in dev-only dependencies (`vite`, `body-parser`, `follow-redirects`, `semver`), and
+  `mongodb-memory-server` 12, the first version that asks for a fixed `mongodb` driver. No published package depends on
+  any of them.
 
 ## 2026-11-04
 
