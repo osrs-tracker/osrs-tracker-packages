@@ -21,6 +21,13 @@ here.** It holds the versioning, publishing, changelog, review and release rules
   whose `exports` point at `dist/`. models' `*.int.spec.ts` tests start an in-memory MongoDB 8.0.
 - The `verify` skill's `.claude/skills/verify/verify.sh` runs all of these for every package at once, in one call;
   Claude Code runs it before each commit.
+- Cloud sessions (claude.ai/code): put Node 26 first on the `PATH` when `node -v` is older
+  (`npm i --prefix /tmp/node26 node@26`, then `/tmp/node26/node_modules/.bin`). A session with several repos attached
+  loads no repo hooks and lists only one repo's `verify` skill, so run this checkout's `.claude/skills/verify/verify.sh`
+  yourself, before each commit and push. GitHub's GraphQL is blocked there, so `gh pr create`, `view`, `checks`, `edit`
+  and `merge` and `gh issue view` fail with a 403 (`gh pr diff` and `gh run` work): use
+  `gh api repos/osrs-tracker/osrs-tracker-packages/pulls` and `…/commits/<sha>/check-runs`. `models`' tests download
+  MongoDB from fastdl.mongodb.org: where the network blocks it, CI is their only run.
 
 ## Hard rules
 

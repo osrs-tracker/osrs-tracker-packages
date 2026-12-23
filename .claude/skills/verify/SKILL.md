@@ -21,7 +21,8 @@ workspace, so one install covers every package).
 It then runs every check at once (about 4 s), never stopping at a failure:
 
 1. Repo root: `npm run prettier:ci`, `npm run knip` and `npm run jscpd` (copy-pasted code in `packages/`, specs left
-   out; fails over 1% duplicated lines, `.jscpd.json`)
+   out; fails over 1% duplicated lines, `.jscpd.json`), and `shellcheck` on the shell scripts, skipped where it isn't
+   installed (CI runs it)
 2. Each package in `packages/`: `npm run lint -w packages/<name>`, as its own check
 3. `models`: `npm run build -w packages/models`, and on its own `npm run typecheck -w packages/models` and
    `npx vitest run --project models` (its `*.int.spec.ts` tests start an in-memory MongoDB 8.0)

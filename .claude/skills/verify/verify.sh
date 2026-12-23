@@ -22,6 +22,12 @@ add prettier . 'npm run prettier:ci'
 add knip . 'npm run knip'
 # Copy-pasted code in packages/ (.jscpd.json), the specs left out: fails over 1% duplicated lines
 add jscpd . 'npm run jscpd'
+# A system binary, not an npm package: where it isn't installed, only CI runs it
+if command -v shellcheck >/dev/null; then
+  add shellcheck . 'shellcheck scripts/*.sh .github/scripts/*.sh .claude/hooks/*.sh .claude/skills/*/*.sh'
+else
+  echo 'skipped shellcheck: not installed, so only CI runs it'
+fi
 
 # The workspace order in the root package.json: models, hiscores, logger, express-metrics. Every check runs from the
 # root: Vitest's projects are in the root vitest.config.mts
