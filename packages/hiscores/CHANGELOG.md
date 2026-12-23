@@ -1,4 +1,4 @@
-## Unreleased
+## 6.2.1 - 2026-12-23
 
 - The published types keep their doc comments, so an editor shows them: until now the build stripped them.
 - `getHiscore` returns `failed` (`unexpected body: no Overall`) for a body without a usable Overall. It returned
