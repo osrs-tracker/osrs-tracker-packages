@@ -16,17 +16,19 @@ export interface RequestLoggerOptions {
  * Logs every request once it has finished (`type: 'incoming'`) at `requestLogLevel`. A request the client closed
  * before the headers were sent is a `warn` with `aborted: true` and no `status`, timed until the connection closed.
  * `route` and `fields` run once the response has finished, outside Express' error handling: when one throws, the
- * line is written without their fields, with what it threw under `error`.
+ * line is written without its value, with what it threw under `error` (`fields` isn't called when `route` throws).
  */
 export function requestLogger({ logger, route, fields }: RequestLoggerOptions): RequestHandler {
   // Read when the request starts: the async context it ran in has ended once the response has finished
   const contexts = new WeakMap<Response, Record<string, unknown>>();
 
   const callApp = (req: Request, res: Response): { route?: string; fields?: Record<string, unknown> } => {
+    let routeName: string | undefined;
     try {
-      return { route: route(req, res), fields: fields?.(req, res) };
+      routeName = route(req, res);
+      return { route: routeName, fields: fields?.(req, res) };
     } catch (error) {
-      return { fields: { error } };
+      return { route: routeName, fields: { error } };
     }
   };
 

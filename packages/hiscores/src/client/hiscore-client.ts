@@ -19,7 +19,7 @@ export type HiscoreTable =
  * - `notFound`: HTTP 404 (or 400 for an invalid name), the player is not on this table (renamed, banned, unranked or
  *   not that account type). Permanent, so don't retry.
  * - `failed`: other non-2xx, network error, timeout, or an unexpected body (one without an Overall included). Worth
- *   retrying; `reason` is for logging.
+ *   retrying, except for a username that can't be URL-encoded, which is never sent; `reason` is for logging.
  */
 export type HiscoreResult =
   | {

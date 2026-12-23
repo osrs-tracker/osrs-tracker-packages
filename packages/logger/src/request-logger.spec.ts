@@ -76,7 +76,10 @@ describe('requestLogger', () => {
     expect(lines[0]).not.toHaveProperty('message');
   });
 
-  it.each(['route', 'fields'] as const)('logs the request with the error when `%s` throws', async (callback) => {
+  it.each([
+    ['route', undefined],
+    ['fields', '/players/:username'],
+  ] as const)('logs the request with the error when `%s` throws', async (callback, route) => {
     const { lines, url } = await serve({
       [callback]: () => {
         throw new Error('broken callback');
@@ -91,6 +94,7 @@ describe('requestLogger', () => {
       url: '/players/Zezima',
       error: expect.stringContaining('Error: broken callback'),
     });
+    expect(lines[0]?.route).toBe(route);
   });
 
   it('logs a request the client aborted before the headers were sent as a warning, without a status', async () => {
