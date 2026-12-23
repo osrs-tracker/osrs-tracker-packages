@@ -1,4 +1,4 @@
-## Unreleased
+## 3.7.0 - 2026-12-23
 
 - The published types keep their doc comments, so an editor shows them: until now the build stripped them.
 - `Item.members` is `boolean` instead of the literal `true`: free-to-play items are stored with `false`.

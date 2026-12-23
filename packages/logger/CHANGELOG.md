@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.1 - 2026-12-23
 
 - `requestLogger` still writes the line when `route` or `fields` throws, with the error under `error`; a throwing
   `fields` doesn't cost the line its `route`.
