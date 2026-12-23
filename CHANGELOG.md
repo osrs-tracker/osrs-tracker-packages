@@ -6,17 +6,25 @@ repo's history; doc-only changes are not.
 
 ## 2026-12-23
 
+### CI and checks
+
 - CI no longer keeps running for a pull request's older push: a newer push cancels the older run. Every job also has a
   time limit (5 to 20 minutes), where a hung one could run for GitHub's default of 6 hours. Pushes to `main` still all
   finish.
-- Claude Code's pre-push hook no longer blocks a push to another repo made from a session in this one
-  (`git -C <path> push`). It ran this repo's npm scripts there, which don't exist, and reported that as a lint failure.
-  It now hands over to the other repo's own hook, as osrs-tracker-web's does, and leaves a repo without one alone. It
-  also checks a push followed directly by `;`, `&`, `|` or `)`, such as `git push; …`, which it skipped.
 - CI and `verify.sh` run ShellCheck on the shell scripts (Claude Code's hooks and skill scripts, the build and
   load-check scripts), as osrs-tracker-web does.
 - `verify.sh` also runs `npm ci` when an earlier install didn't finish or `node_modules` holds only a tool's cache, and
   shows npm's errors when the install fails.
+
+### Claude Code hooks
+
+- Claude Code's pre-push hook no longer blocks a push to another repo made from a session in this one
+  (`git -C <path> push`). It ran this repo's npm scripts there, which don't exist, and reported that as a lint failure.
+  It now hands over to the other repo's own hook, as osrs-tracker-web's does, and leaves a repo without one alone. It
+  also checks a push followed directly by `;`, `&`, `|` or `)`, such as `git push; …`, which it skipped.
+
+### Behind the scenes
+
 - `scripts/build-package.sh` keeps the doc comments in every package's types and takes no arguments anymore; models no
   longer builds source maps.
 - Lockfile updates for advisories in dev-only dependencies (`vite`, `body-parser`, `follow-redirects`, `semver`), and
